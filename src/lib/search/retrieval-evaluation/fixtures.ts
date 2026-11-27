@@ -118,4 +118,8 @@ export const evalFixtureCases: EvalQueryCase[] = [
   },
 ];
 
+/** Offline synthetic sweeps (unchanged for fixture regression tests). */
 export const DEFAULT_THRESHOLD_SWEEP = [0.6, 0.5, 0.4, 0.3] as const;
+
+/** Planned live evaluation thresholds (Phase 3). */
+export const LIVE_THRESHOLD_SWEEP = [0.6, 0.5, 0.45, 0.4, 0.3] as const;

@@ -443,7 +443,7 @@ export function ChatView() {
       initial={{ opacity: 0, y: 6 }}
       animate={{ opacity: 1, y: 0 }}
       transition={{ duration: 0.28, ease: vaultEase }}
-      className="-mx-[var(--mv-page-padding-x)] flex h-full min-h-0 flex-1 flex-col overflow-hidden border-y border-border bg-[#111111] md:mx-0 md:rounded-[var(--mv-radius-card)] md:border md:shadow-[var(--mv-shadow-card)]"
+      className="-mx-[var(--mv-page-padding-x)] flex h-full min-h-0 flex-1 flex-col overflow-hidden border-y border-border bg-mv-elevated md:mx-0 md:rounded-[var(--mv-radius-card)] md:border md:shadow-[var(--mv-shadow-card)]"
     >
       <div className="flex min-h-0 flex-1 overflow-hidden">
         <div className="hidden lg:flex">

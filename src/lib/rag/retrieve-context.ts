@@ -168,5 +168,13 @@ export async function retrieveRagContext(
   return { ok: true, sources, availability };
 }
 
-export { RAG_MIN_SIMILARITY, RAG_NOTE_TOP_K as RAG_TOP_K_VALUE } from "./select-evidence";
-export const RAG_MIN_SIMILARITY_VALUE = 0.6;
+export {
+  RAG_MIN_SIMILARITY,
+  RAG_MIN_SIMILARITY_DEFAULT,
+  RAG_NOTE_TOP_K as RAG_TOP_K_VALUE,
+} from "./select-evidence";
+export {
+  getRagMinSimilarity,
+  getVaultSearchMinSimilarity,
+  RAG_MIN_SIMILARITY_DEFAULT as RAG_MIN_SIMILARITY_VALUE,
+} from "@/lib/search/retrieval-thresholds";
