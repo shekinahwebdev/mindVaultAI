@@ -13,6 +13,11 @@
 # testing
 /coverage
 
+# retrieval eval — local labeled note ids (Phase 2)
+src/lib/search/retrieval-evaluation/local-dataset.local.json
+src/lib/search/retrieval-evaluation/*.local.json
+/reports/retrieval-eval/
+
 # next.js
 /.next/
 /out/

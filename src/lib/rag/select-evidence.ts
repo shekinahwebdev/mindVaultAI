@@ -1,11 +1,16 @@
 import type { DocumentChunkSearchRow } from "@/lib/documents/document-chunk-search";
 import type { SemanticSearchMatch } from "@/lib/notes/embedding-service";
+import {
+  getRagMinSimilarity,
+  RAG_MIN_SIMILARITY,
+  RAG_MIN_SIMILARITY_DEFAULT,
+} from "@/lib/search/retrieval-thresholds";
 
 import type { RagDocumentSource, RagNoteSource, RagSource } from "./types";
 
 export const RAG_NOTE_TOP_K = 5;
 export const RAG_DOCUMENT_CHUNK_TOP_K = 5;
-export const RAG_MIN_SIMILARITY = 0.6;
+export { RAG_MIN_SIMILARITY, RAG_MIN_SIMILARITY_DEFAULT };
 export const RAG_MAX_TOTAL_SOURCES = 8;
 export const RAG_MAX_CHUNKS_PER_DOCUMENT = 3;
 
@@ -13,8 +18,9 @@ export function selectMixedEvidence(params: {
   noteMatches: SemanticSearchMatch[];
   documentMatches: DocumentChunkSearchRow[];
 }): RagSource[] {
+  const ragMin = getRagMinSimilarity();
   const noteCandidates: RagNoteSource[] = params.noteMatches
-    .filter((match) => match.similarity >= RAG_MIN_SIMILARITY)
+    .filter((match) => match.similarity >= ragMin)
     .map((match) => ({
       kind: "note",
       sourceNumber: 0,
@@ -30,7 +36,7 @@ export function selectMixedEvidence(params: {
   const perDocument = new Map<string, number>();
 
   for (const row of params.documentMatches) {
-    if (row.similarity < RAG_MIN_SIMILARITY) {
+    if (row.similarity < ragMin) {
       continue;
     }
     const count = perDocument.get(row.documentId) ?? 0;

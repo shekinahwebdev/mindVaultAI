@@ -12,6 +12,7 @@ import {
   candidateRecallAtK,
   computeRetrievalMetrics,
   f1Score,
+  precisionAmongReturned,
   precisionAtK,
   recallAtK,
 } from "./metrics";
@@ -34,6 +35,20 @@ describe("retrieval evaluation metrics", () => {
     assert.equal(precisionAtK(["a", "b", "c"], new Set(["a", "c"]), 3), 2 / 3);
     assert.equal(precisionAtK([], new Set(["a"]), 5), 0);
     assert.equal(precisionAtK(["x"], new Set(["y"]), 3), 0);
+  });
+
+  it("computes precision among returned separately from precision@K", () => {
+    assert.equal(precisionAmongReturned(["rel", "noise"], new Set(["rel"]), 5), 0.5);
+    assert.equal(precisionAmongReturned(["rel"], new Set(["rel"]), 5), 1);
+    assert.equal(precisionAmongReturned([], new Set(["rel"]), 5), null);
+    const metrics = computeRetrievalMetrics({
+      finalRankedIds: ["rel", "noise"],
+      candidateRankedIds: ["rel", "noise"],
+      relevantIds: ["rel"],
+      k: 5,
+    });
+    assert.equal(metrics.precisionAtK, 1 / 5);
+    assert.equal(metrics.precisionAmongReturned, 0.5);
   });
 
   it("computes recall@K", () => {
