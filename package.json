@@ -1,6 +1,6 @@
 {
   "name": "mindvault-ai",
-  "version": "0.1.0",
+  "version": "0.2.0-alpha.1",
   "private": true,
   "engines": {
     "node": ">=20 <21"
@@ -33,7 +33,9 @@
     "test:notes:archive": "tsx --test src/lib/notes/note-archive.test.ts",
     "test:analyze": "tsx --test src/lib/ai/analyze-tag-suggestions.test.ts src/lib/ai/analyze-note-openai.test.ts",
     "test:library": "tsx --test src/lib/library/library-validation.test.ts src/lib/library/library-repository.test.ts src/lib/collections/collection-repository.test.ts",
-    "test:search": "tsx --test src/lib/search/search-validation.test.ts src/lib/search/search-repository.test.ts src/lib/ai/embedding-providers/config.test.ts src/lib/ai/embedding-providers/provider-isolation.test.ts src/lib/ai/embed-text-openai.test.ts src/lib/ai/embedding-migration/checkpoint.test.ts",
+    "test:search": "tsx --test src/lib/search/search-validation.test.ts src/lib/search/search-repository.test.ts src/lib/search/search-client.test.ts src/lib/search/search-wiring.test.ts src/lib/search/retrieval-evaluation/retrieval-evaluation.test.ts src/lib/ai/embedding-providers/config.test.ts src/lib/ai/embedding-providers/provider-isolation.test.ts src/lib/ai/embed-text-openai.test.ts src/lib/ai/embedding-migration/checkpoint.test.ts",
+    "test:search:eval": "tsx --test src/lib/search/retrieval-evaluation/retrieval-evaluation.test.ts src/lib/search/retrieval-evaluation/dataset-validation.test.ts src/lib/search/retrieval-evaluation/live-evaluation-runner.test.ts src/lib/search/retrieval-evaluation/policy-replay.test.ts src/lib/search/retrieval-thresholds.test.ts",
+    "eval:retrieval:dry-run": "tsx scripts/run-live-retrieval-eval.ts",
     "test:chat": "tsx --test src/components/vault/chat/chat-truthfulness.test.ts src/lib/chat/chat-title.test.ts src/lib/chat/chat-metadata.test.ts src/lib/chat/chat-validation.test.ts src/lib/chat/chat-attachments.test.ts src/lib/chat/grounded-follow-up.test.ts src/lib/chat/grounded-turn.test.ts src/lib/chat/process-chat-message.test.ts src/lib/chat/chat-repository.test.ts src/lib/chat/messages-to-turns.test.ts src/lib/chat/format-assistant-answer.test.ts src/lib/rag/conversation-context.test.ts src/lib/rag/build-retrieval-query.test.ts src/lib/rag/retrieve-context-length.test.ts src/lib/rag/retrieval-disclaimer.test.ts src/lib/rag/ask-vault-memory.test.ts src/lib/rag/ask-vault-outcomes.test.ts src/lib/rag/ask-vault-grounded-fallback.test.ts src/lib/rag/ask-vault-attachments.test.ts src/lib/rag/ask-vault-attachment-empty.test.ts src/lib/rag/ask-vault-chat-regression.test.ts src/lib/rag/rag-generation-model.test.ts src/lib/rag/select-evidence.test.ts src/lib/rag/source-display.test.ts src/lib/rag/unified-retrieval.test.ts src/lib/ai/answer-provider/*.test.ts src/lib/ai/embed-text-gemini.test.ts",
     "test:settings": "tsx --test src/lib/settings/settings-validation.test.ts src/lib/settings/settings-account.test.ts src/lib/settings/settings-appearance.test.ts src/lib/settings/settings-appearance-persistence.test.ts",
     "test:billing": "tsx --test src/lib/billing/billing-period.test.ts src/lib/billing/billing-storage.test.ts src/lib/billing/billing-usage.test.ts src/lib/billing/paystack/paystack-verify.test.ts",
@@ -45,6 +47,7 @@
     "@aws-sdk/client-s3": "^3.1150.0",
     "@aws-sdk/s3-request-presigner": "^3.1150.0",
     "@google/genai": "^2.21.0",
+    "@gsap/react": "^2.1.2",
     "@modelcontextprotocol/sdk": "^1.30.0",
     "@mozilla/readability": "^0.6.0",
     "@prisma/adapter-pg": "^7.10.0",
@@ -53,6 +56,7 @@
     "class-variance-authority": "^0.7.1",
     "cn": "^0.2.6",
     "framer-motion": "^13.2.0",
+    "gsap": "^3.15.1",
     "linkedom": "^0.18.13",
     "lottie-react": "^2.4.2",
     "lucide-react": "^1.41.0",
@@ -83,5 +87,8 @@
     "tailwindcss": "^4",
     "tsx": "^4.23.13",
     "typescript": "^5"
+  },
+  "optionalDependencies": {
+    "@next/swc-darwin-arm64": "^16.3.4"
   }
 }
