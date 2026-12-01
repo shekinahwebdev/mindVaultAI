@@ -37,7 +37,7 @@ describe("search retrieval policy wiring (mocked)", () => {
 
   it("legacy semantic API pins notes to RAG threshold", () => {
     const route = readFileSync(path.join(ROOT, "src/app/api/search/semantic/route.ts"), "utf8");
-    assert.match(route, /noteMinSimilarity:\s*getRagMinSimilarity\(\)/s);
+    assert.match(route, /noteMinSimilarity:\s*getRagMinSimilarity\(\)/);
   });
 
   it("search-repository applies vault threshold to notes and RAG threshold to PDFs", () => {
