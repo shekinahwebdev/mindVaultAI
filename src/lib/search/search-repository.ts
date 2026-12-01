@@ -5,7 +5,7 @@ import { prisma } from "@/lib/db";
 import { searchNotesBySimilarity } from "@/lib/notes/embedding-repository";
 import { truncateNoteContent } from "@/lib/notes/note-display";
 import { noteSelect, serializeNote } from "@/lib/notes/serialize";
-import { RAG_MIN_SIMILARITY } from "@/lib/rag/select-evidence";
+import { getRagMinSimilarity, getVaultSearchMinSimilarity } from "@/lib/search/retrieval-thresholds";
 
 import { searchDocumentsByKeyword } from "./search-document-keyword";
 import {
@@ -28,6 +28,14 @@ type RankedCandidate = SerializedSearchResult & { rankScore: number };
 export type SearchForUserOutcome =
   | { ok: true; result: SearchListResult }
   | { ok: false; reason: SearchFailureReason };
+
+export type SearchForUserOptions = {
+  /**
+   * Note similarity floor for semantic search. Defaults to {@link getVaultSearchMinSimilarity}.
+   * Legacy GET /api/search/semantic passes {@link getRagMinSimilarity} to avoid experimental vault tuning.
+   */
+  noteMinSimilarity?: number;
+};
 
 function emptyResult(query: SearchListQuery): SearchListResult {
   return {
@@ -232,7 +240,10 @@ async function keywordSearchForUser(
 async function semanticSearchForUser(
   userId: string,
   query: SearchListQuery,
+  options?: SearchForUserOptions,
 ): Promise<SearchForUserOutcome> {
+  const noteMinSimilarity = options?.noteMinSimilarity ?? getVaultSearchMinSimilarity();
+  const documentMinSimilarity = getRagMinSimilarity();
   const retrievalSpec = getRetrievalProviderSpec();
   const embedded = await embedTextForRetrieval({ text: query.q, taskType: "query" });
   if (!embedded.ok) {
@@ -288,7 +299,7 @@ async function semanticSearchForUser(
     const notesById = new Map(hydrated.map((note) => [note.id, serializeNote(note)]));
 
     for (const row of noteRows) {
-      if (row.similarity < RAG_MIN_SIMILARITY) continue;
+      if (row.similarity < noteMinSimilarity) continue;
       const note = notesById.get(row.id);
       if (!note) continue;
       candidates.push({
@@ -322,7 +333,7 @@ async function semanticSearchForUser(
     const chunkCounts = new Map<string, number>();
 
     for (const row of documentRows) {
-      if (row.similarity < RAG_MIN_SIMILARITY) continue;
+      if (row.similarity < documentMinSimilarity) continue;
       const count = chunkCounts.get(row.documentId) ?? 0;
       if (count >= SEMANTIC_MAX_CHUNKS_PER_DOCUMENT) continue;
 
@@ -395,6 +406,7 @@ async function semanticSearchForUser(
 export async function searchForUser(
   userId: string,
   query: SearchListQuery,
+  options?: SearchForUserOptions,
 ): Promise<SearchForUserOutcome> {
   const filtersValid = await searchFiltersAreValid(userId, query);
   if (!filtersValid) {
@@ -405,7 +417,7 @@ export async function searchForUser(
     return { ok: true, result: await keywordSearchForUser(userId, query) };
   }
 
-  return semanticSearchForUser(userId, query);
+  return semanticSearchForUser(userId, query, options);
 }
 
 /** Map unified results to legacy semantic API shape (notes only). */

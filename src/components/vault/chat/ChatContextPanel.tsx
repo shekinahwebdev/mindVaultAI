@@ -1,6 +1,9 @@
 "use client";
 
+import Link from "next/link";
+
 import { groupSourcesForDisplay } from "@/lib/rag/source-display";
+import { vaultRoutes } from "@/lib/routes";
 
 import type { ChatTurn } from "./chat-types";
 import { ChatSourceLinks } from "./ChatSourceLinks";
@@ -40,9 +43,18 @@ export function ChatContextPanel({ activeTurn, open }: ChatContextPanelProps) {
           ) : null}
 
           {noRelevantKnowledge ? (
-            <p className="text-[0.8125rem] text-muted-foreground">
-              No relevant saved content was found.
-            </p>
+            <div className="space-y-2 text-[0.8125rem] text-muted-foreground">
+              <p>No closely matching saved content was found for this answer.</p>
+              <p>
+                <Link
+                  href={vaultRoutes.search}
+                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                >
+                  Open Vault Search
+                </Link>{" "}
+                for broader semantic note discovery.
+              </p>
+            </div>
           ) : sources.length === 0 ? (
             <p className="text-[0.8125rem] text-muted-foreground">
               Ask a question to see which notes MindVault used.

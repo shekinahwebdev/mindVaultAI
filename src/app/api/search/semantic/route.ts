@@ -1,6 +1,7 @@
 import { NextResponse } from "next/server";
 
 import { isUnauthorizedResponse, requireApiSession } from "@/lib/auth/guards";
+import { getRagMinSimilarity } from "@/lib/search/retrieval-thresholds";
 import { searchForUser, toLegacySemanticMatches } from "@/lib/search/search-repository";
 import { parseSearchListQuery, validateSearchQuery } from "@/lib/search/search-validation";
 
@@ -28,7 +29,9 @@ export async function GET(request: Request) {
     );
   }
 
-  const outcome = await searchForUser(session.userId, query);
+  const outcome = await searchForUser(session.userId, query, {
+    noteMinSimilarity: getRagMinSimilarity(),
+  });
   if (!outcome.ok) {
     return NextResponse.json(
       { ok: false, message: SEMANTIC_SEARCH_SERVER_ERROR },

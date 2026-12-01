@@ -1,5 +1,8 @@
 export type RetrievalMetrics = {
+  /** Relevant hits in top K divided by K (fixed denominator). */
   precisionAtK: number;
+  /** Relevant hits in top K divided by min(K, returned length); null if nothing returned. */
+  precisionAmongReturned: number | null;
   recallAtK: number | null;
   f1: number | null;
   candidateRecallAtK: number | null;
@@ -21,6 +24,27 @@ export function precisionAtK(rankedIds: string[], relevantIds: Iterable<string>,
   }
   const hits = top.filter((id) => relevant.has(id)).length;
   return hits / k;
+}
+
+/**
+ * Ordinary precision on the returned slice: relevant hits divided by the number of
+ * ids actually present in the first K positions (not the fixed K denominator).
+ */
+export function precisionAmongReturned(
+  rankedIds: string[],
+  relevantIds: Iterable<string>,
+  k: number,
+): number | null {
+  if (k <= 0) {
+    return null;
+  }
+  const relevant = new Set(relevantIds);
+  const top = rankedIds.slice(0, k);
+  if (top.length === 0) {
+    return null;
+  }
+  const hits = top.filter((id) => relevant.has(id)).length;
+  return hits / top.length;
 }
 
 /**
@@ -66,11 +90,13 @@ export function computeRetrievalMetrics(params: {
 }): RetrievalMetrics {
   const { finalRankedIds, candidateRankedIds, relevantIds, k } = params;
   const precision = precisionAtK(finalRankedIds, relevantIds, k);
+  const precisionReturned = precisionAmongReturned(finalRankedIds, relevantIds, k);
   const recall = recallAtK(finalRankedIds, relevantIds, k);
   const candRecall = candidateRecallAtK(candidateRankedIds, relevantIds, k);
 
   return {
     precisionAtK: precision,
+    precisionAmongReturned: precisionReturned,
     recallAtK: recall,
     f1: f1Score(precision, recall),
     candidateRecallAtK: candRecall,

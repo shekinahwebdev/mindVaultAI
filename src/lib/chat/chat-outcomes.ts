@@ -5,7 +5,7 @@ export const CHAT_NO_RELEVANT_KNOWLEDGE_ANSWER =
   "I couldn't find anything in your vault that answers that question.";
 
 export const CHAT_NO_RELEVANT_KNOWLEDGE_HINT =
-  "Try asking about something you've saved.";
+  "Chat only cites closely matching notes. Try rephrasing, or use Vault Search for a broader scan across your saved content.";
 
 /** Temporary provider/Gemini failures — user should retry. */
 export const CHAT_PROVIDER_FAILURE_MESSAGE =

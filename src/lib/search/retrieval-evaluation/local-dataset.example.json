@@ -1,0 +1,24 @@
+{
+  "version": 1,
+  "corpusPolicy": "restricted_non_sensitive",
+  "ownerUserId": "user_synthetic_eval",
+  "excludedSensitiveNoteIds": ["note_credentials_example"],
+  "cases": [
+    {
+      "id": "synthetic-openmaic-regression",
+      "query": "Two-stage pipeline / OpenMAIC",
+      "category": "technical_mixed",
+      "relevantNoteIds": ["openmaic-note"],
+      "relevanceJustification": "Synthetic stand-in for the OpenMAIC structure note (not a real id).",
+      "reviewStatus": "approved"
+    },
+    {
+      "id": "synthetic-zero-relevant",
+      "query": "quantum chromodynamics lattice QCD bootstrap",
+      "category": "zero_relevant",
+      "relevantNoteIds": [],
+      "relevanceJustification": "No synthetic corpus note covers particle physics.",
+      "reviewStatus": "approved"
+    }
+  ]
+}
