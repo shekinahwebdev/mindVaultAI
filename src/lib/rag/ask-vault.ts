@@ -25,6 +25,7 @@ import {
   buildRetrievalDisclaimer,
 } from "./retrieval-disclaimer";
 import type { RetrieveRagContextOptions } from "./retrieve-context";
+import { resolveCitedRagSources } from "./resolve-cited-sources";
 import type { AskVaultResult, RagSource } from "./types";
 import { ragSourceToAskVaultSource } from "./types";
 
@@ -251,15 +252,10 @@ export async function runAskVaultPipeline(
     return { ok: false, reason: "provider_failure" };
   }
 
-  const validSourceNumbers = new Set(sources.map((source) => source.sourceNumber));
-  const citedNumbers = [...new Set(generation.answer.sourceNumbers)].filter((number) =>
-    validSourceNumbers.has(number),
+  const { citedSources, citedSourceNumbers } = resolveCitedRagSources(
+    sources,
+    generation.answer.sourceNumbers,
   );
-
-  const citedSources: RagSource[] =
-    citedNumbers.length > 0
-      ? sources.filter((source) => citedNumbers.includes(source.sourceNumber))
-      : sources;
 
   await deps.billing.afterGenerativeSuccess(input.userId);
 
@@ -268,7 +264,7 @@ export async function runAskVaultPipeline(
     outcome: "answered",
     model: generation.meta.model,
     retrievedCount: sources.length,
-    usedSourceCount: citedSources.length,
+    usedSourceCount: citedSourceNumbers.length,
     historyMessageCount: history.length,
     historyCharCount: conversationHistoryCharCount(history),
     retrievalQueryCharCount: retrievalQuery.length,

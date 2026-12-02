@@ -17,6 +17,10 @@ export const CHAT_SERVER_FAILURE_MESSAGE =
 
 export const CHAT_GROUNDED_HISTORY_LABEL = "Based on the previous sourced answer";
 
+/** Shown when an answer was generated but the model returned no valid source numbers. */
+export const CHAT_NO_VALID_CITATIONS_LABEL =
+  "This answer did not cite specific vault passages. Retrieved context is not shown as a source list.";
+
 export type ChatAnswerOutcome =
   | "answered"
   | "answered_from_grounded_history"

@@ -22,6 +22,8 @@ Let `relevant` = labeled relevant note ids (deduped). Let `topK(ids)` = first `K
 | **Recall@K** | `\|relevant ∩ topK(final)\| / \|relevant\|`. If `\|relevant\| = 0` ⇒ **null** (not applicable). |
 | **F1** | `2 × Precision@K × Recall@K / (Precision@K + Recall@K)` when recall is not null; if `P+R = 0` ⇒ **0**. Uses Precision@K, not precision among returned. |
 | **Candidate Recall@K** | `\|relevant ∩ topK(candidate)\| / \|relevant\|`. If `\|relevant\| = 0` ⇒ **null**. |
+| **returnedCount** | Length of the final ranked list after threshold (≤ candidate pool size). |
+| **candidateCount** | Length of the candidate-stage list after pool cap (≤ 24). |
 
 Duplicate ids in input: keep the **highest similarity** per id, then rank.
 
@@ -51,3 +53,30 @@ Production `semanticSearchForUser` is unchanged.
 Offline stages match `search-repository.ts` → `searchNotesBySimilarity` (LIMIT 24, similarity order) then vault vs RAG threshold filters on note vs document rows (`retrieval-thresholds.ts`). Tie-break: production SQL orders by distance only (ties rare); offline tie-break is **similarity desc, then id asc** for determinism. Live eval should feed SQL top-24 scores into `runNoteSemanticPipeline`.
 
 See `LIVE_EVAL_PLAN.md` for Phase 3 execution (embed once per query, threshold sweep, no automatic runs).
+
+## Offline replay of controlled-live reports
+
+Saved JSON under `reports/retrieval-eval/` includes:
+
+- **`perQueryThresholdRows`** — full metrics per query × threshold (sufficient for **provisional historical** macro replay via `replayControlledLiveReport`).
+- **`perQueryMeasuredCandidates`** — present only on reports generated after this field was added; required to re-run `runNoteSemanticPipeline` from raw scores without new embeddings.
+- Reports without measured candidates must not invent similarities; use stored rows only.
+
+Macro aggregates omit null per-query metrics from means (see `aggregateLiveThresholdRows` in `live-aggregate-metrics.ts`). `emptyResultRateLabeledRelevant` excludes `zero_relevant` queries from its denominator.
+
+## RAG note-only retrieval benchmark (offline)
+
+Script: `scripts/replay-rag-note-retrieval-eval.ts` (implementation: `src/lib/rag/rag-note-retrieval-eval.ts`).
+
+**Scope (explicit limits):**
+
+- **Note-only** — no PDF chunk pool; does not use `selectMixedEvidence` mixed cap or per-document chunk limits.
+- **Single-turn** — embeds the dataset query string, not `buildRetrievalQuery` with conversation history.
+- **Stages modeled:** rank corpus → **top 5** (`RAG_NOTE_TOP_K`) → threshold filter (same floor as RAG notes in `selectMixedEvidence`).
+- **Does not measure:** generation quality, citation-to-claim correctness, conversational retrieval, or shared PDF+RAG production floor changes.
+
+**Retrieval-stage abstention** = zero notes after the floor within top 5 (chat returns `no_relevant_knowledge` without generation). **Generation abstention** (model refuses in prose) is out of scope.
+
+**LangGraph/OpenMAIC measured similarity** for the labeled note is ~**0.5776** — below **0.60**, so it is correctly excluded at the production RAG floor (not ~0.58 “passing” 0.60).
+
+Metrics reuse `computeRetrievalMetrics` at **K = 5** and the same aggregate conventions as vault live eval (`emptyResultRateLabeledRelevant`, `falsePositiveRateZeroRelevant`, etc.).

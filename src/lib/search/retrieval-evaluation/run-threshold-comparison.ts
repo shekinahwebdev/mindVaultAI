@@ -66,7 +66,7 @@ export function compareThresholdsForQuery(
 
 export function formatThresholdTable(rows: ThresholdComparisonRow[]): string {
   const header =
-    "queryId\tthreshold\tprecision@K\tprecisionReturned\trecall@K\tf1\tcandidateRecall@K\treturnedCount";
+    "queryId\tthreshold\tprecision@K\tprecisionReturned\trecall@K\tf1\tcandidateRecall@K\treturnedCount\tcandidateCount";
   const lines = rows.map((row) => {
     const m = row.metrics;
     const recall = m.recallAtK === null ? "n/a" : m.recallAtK.toFixed(4);
@@ -84,6 +84,7 @@ export function formatThresholdTable(rows: ThresholdComparisonRow[]): string {
       f1,
       cRecall,
       String(m.returnedCount),
+      String(m.candidateCount),
     ].join("\t");
   });
   return [header, ...lines].join("\n");

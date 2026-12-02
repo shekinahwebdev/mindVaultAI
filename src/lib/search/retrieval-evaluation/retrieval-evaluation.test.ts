@@ -6,6 +6,7 @@ import { RAG_MIN_SIMILARITY } from "@/lib/rag/select-evidence";
 import {
   DEFAULT_THRESHOLD_SWEEP,
   evalFixtureCases,
+  LIVE_THRESHOLD_SWEEP,
   openmaicRegressionCase,
 } from "./fixtures";
 import {
@@ -186,6 +187,28 @@ describe("threshold comparison (synthetic)", () => {
     const table = formatThresholdTable(rows);
     assert.match(table, /openmaic-threshold-regression/);
     assert.match(table, /0\.60/);
+    assert.match(table, /precisionReturned/);
+    assert.match(table, /candidateRecall@K/);
+    assert.match(table, /returnedCount/);
+    assert.match(table, /candidateCount/);
+  });
+
+  it("live threshold sweep matches Phase 3 comparison set", () => {
+    assert.deepEqual(LIVE_THRESHOLD_SWEEP, [0.6, 0.5, 0.45, 0.4, 0.3]);
+  });
+});
+
+describe("F1 convention", () => {
+  it("uses Precision@K as the precision term, not precision among returned", () => {
+    const metrics = computeRetrievalMetrics({
+      finalRankedIds: ["rel", "noise"],
+      candidateRankedIds: ["rel", "noise"],
+      relevantIds: ["rel"],
+      k: 5,
+    });
+    assert.equal(metrics.precisionAtK, 1 / 5);
+    assert.equal(metrics.precisionAmongReturned, 0.5);
+    assert.equal(metrics.f1, f1Score(metrics.precisionAtK, metrics.recallAtK));
   });
 });
 

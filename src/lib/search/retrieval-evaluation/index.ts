@@ -49,6 +49,14 @@ export {
 } from "./run-threshold-comparison";
 export { buildRestrictedCorpusNoteIds, assertRestrictedCorpusPolicy } from "./restricted-corpus";
 export {
+  assessControlledLiveReportCompatibility,
+  formatHistoricalReplaySummary,
+  replayControlledLiveReport,
+  type ControlledLiveReport,
+  type HistoricalReplayResult,
+  type ReportReplayCompatibility,
+} from "./controlled-live-report";
+export {
   getRagMinSimilarity,
   getVaultSearchMinSimilarity,
   RAG_MIN_SIMILARITY,

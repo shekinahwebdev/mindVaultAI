@@ -2,6 +2,9 @@
 
 import Link from "next/link";
 
+import {
+  CHAT_NO_VALID_CITATIONS_LABEL,
+} from "@/lib/chat/chat-outcomes";
 import { groupSourcesForDisplay } from "@/lib/rag/source-display";
 import { vaultRoutes } from "@/lib/routes";
 
@@ -22,6 +25,10 @@ export function ChatContextPanel({ activeTurn, open }: ChatContextPanelProps) {
   const groupedCount = groupSourcesForDisplay(sources).length;
   const noRelevantKnowledge =
     activeTurn?.status === "done" && activeTurn.answerOutcome === "no_relevant_knowledge";
+  const answeredWithoutCitations =
+    activeTurn?.status === "done" &&
+    activeTurn.answerOutcome === "answered" &&
+    sources.length === 0;
 
   return (
     <aside className="hidden h-full min-h-0 w-[20rem] shrink-0 flex-col border-border xl:flex xl:border-l">
@@ -55,6 +62,8 @@ export function ChatContextPanel({ activeTurn, open }: ChatContextPanelProps) {
                 for broader semantic note discovery.
               </p>
             </div>
+          ) : answeredWithoutCitations ? (
+            <p className="text-[0.8125rem] text-muted-foreground">{CHAT_NO_VALID_CITATIONS_LABEL}</p>
           ) : sources.length === 0 ? (
             <p className="text-[0.8125rem] text-muted-foreground">
               Ask a question to see which notes MindVault used.

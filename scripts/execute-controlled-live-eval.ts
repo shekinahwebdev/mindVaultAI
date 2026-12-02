@@ -309,6 +309,10 @@ async function main() {
     perQueryAnalysis,
     aggregateByThreshold,
     perQueryThresholdRows,
+    perQueryMeasuredCandidates: perQueryCandidates.map((p) => ({
+      caseId: p.caseId,
+      candidates: p.candidates,
+    })),
   };
   writeFileSync(reportPath, JSON.stringify(report, null, 2));
 

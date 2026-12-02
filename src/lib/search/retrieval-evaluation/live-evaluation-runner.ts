@@ -302,7 +302,7 @@ export async function runLiveRetrievalEvaluation(params: {
 
 export function formatLiveAggregateTable(summaries: LiveAggregateThresholdSummary[]): string {
   const header =
-    "threshold\tqueries\tmeanP@K\tmeanPReturned\tmeanRecall\tmeanF1\tmeanCandRecall\tmeanMRR\temptyRate\tfpZeroRel\tmeanReturned";
+    "threshold\tqueries\tmeanP@K\tmeanPReturned\tmeanRecall\tmeanF1\tmeanCandRecall\tmeanMRR\temptyRate\temptyLabeledRel\tfpZeroRel\tmeanReturned";
   const lines = summaries.map((s) => {
     const fmt = (v: number | null) => (v === null ? "n/a" : v.toFixed(4));
     return [
@@ -315,6 +315,9 @@ export function formatLiveAggregateTable(summaries: LiveAggregateThresholdSummar
       fmt(s.meanCandidateRecallAtK),
       fmt(s.meanMrr),
       s.emptyResultRate.toFixed(4),
+      s.emptyResultRateLabeledRelevant === null
+        ? "n/a"
+        : s.emptyResultRateLabeledRelevant.toFixed(4),
       s.falsePositiveRateZeroRelevant === null
         ? "n/a"
         : s.falsePositiveRateZeroRelevant.toFixed(4),

@@ -16,6 +16,7 @@
 # retrieval eval — local labeled note ids (Phase 2)
 src/lib/search/retrieval-evaluation/local-dataset.local.json
 src/lib/search/retrieval-evaluation/*.local.json
+src/lib/rag/rag-generation-eval-note-snapshots.local.json
 /reports/retrieval-eval/
 
 # next.js

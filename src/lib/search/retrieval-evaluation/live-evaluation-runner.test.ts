@@ -86,6 +86,64 @@ describe("live evaluation runner (mocked scores)", () => {
     assert.equal(computeHasFalsePositive({ category: "zero_relevant", returnedCount: 2 }), true);
     const agg = aggregateLiveThresholdRows([row]);
     assert.equal(agg[0]!.falsePositiveRateZeroRelevant, 1);
+    assert.equal(agg[0]!.emptyResultRateLabeledRelevant, null);
+  });
+
+  it("computes empty result rate for labeled-relevant queries only", () => {
+    const emptyLabeled = buildLivePerQueryThresholdRow({
+      queryId: "labeled-miss",
+      category: "conceptual",
+      threshold: 0.6,
+      metrics: {
+        precisionAtK: 0,
+        precisionAmongReturned: null,
+        recallAtK: 0,
+        f1: 0,
+        candidateRecallAtK: 1,
+        returnedCount: 0,
+        candidateCount: 3,
+      },
+      finalRankedIds: [],
+      candidateRankedIds: ["a", "b", "c"],
+      relevantIds: ["a"],
+    });
+    const hitLabeled = buildLivePerQueryThresholdRow({
+      queryId: "labeled-hit",
+      category: "exact_entity",
+      threshold: 0.6,
+      metrics: {
+        precisionAtK: 0.2,
+        precisionAmongReturned: 1,
+        recallAtK: 1,
+        f1: 0.33333333333333337,
+        candidateRecallAtK: 1,
+        returnedCount: 1,
+        candidateCount: 3,
+      },
+      finalRankedIds: ["x"],
+      candidateRankedIds: ["x", "y"],
+      relevantIds: ["x"],
+    });
+    const zeroRel = buildLivePerQueryThresholdRow({
+      queryId: "zero",
+      category: "zero_relevant",
+      threshold: 0.6,
+      metrics: {
+        precisionAtK: 0,
+        precisionAmongReturned: null,
+        recallAtK: null,
+        f1: null,
+        candidateRecallAtK: null,
+        returnedCount: 0,
+        candidateCount: 3,
+      },
+      finalRankedIds: [],
+      candidateRankedIds: ["z"],
+      relevantIds: [],
+    });
+    const agg = aggregateLiveThresholdRows([emptyLabeled, hitLabeled, zeroRel])[0]!;
+    assert.equal(agg.emptyResultRate, 2 / 3);
+    assert.equal(agg.emptyResultRateLabeledRelevant, 0.5);
   });
 
   it("dry run reports planned API calls without embedding", () => {

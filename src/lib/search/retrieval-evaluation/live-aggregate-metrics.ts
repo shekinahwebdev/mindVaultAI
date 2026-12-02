@@ -20,7 +20,13 @@ export type LiveAggregateThresholdSummary = {
   meanF1: number | null;
   meanCandidateRecallAtK: number | null;
   meanMrr: number | null;
+  /** Share of all queries with zero results after threshold. */
   emptyResultRate: number;
+  /**
+   * Share of queries with at least one labeled relevant note that return zero results.
+   * Zero-relevant queries are excluded from this denominator.
+   */
+  emptyResultRateLabeledRelevant: number | null;
   falsePositiveRateZeroRelevant: number | null;
   meanReturnedCount: number;
 };
@@ -37,8 +43,10 @@ function meanNullable(values: (number | null)[]): number | null {
  * Conventions:
  * - Metrics that are null for a query (e.g. recall on zero-relevant cases) are omitted from means.
  * - `emptyResultRate` = share of queries with returnedCount === 0 at this threshold.
+ * - `emptyResultRateLabeledRelevant` = same, but only queries with category !== zero_relevant.
  * - `falsePositiveRateZeroRelevant` = among category zero_relevant only, share with hasFalsePositive.
  * - MRR null (zero relevant labels) omitted from meanMrr.
+ * - Macro means omit null per-query metrics from the average (not treated as zero).
  */
 export function aggregateLiveThresholdRows(
   rows: LivePerQueryThresholdRow[],
@@ -54,7 +62,13 @@ export function aggregateLiveThresholdRows(
     .sort(([a], [b]) => b - a)
     .map(([threshold, group]) => {
       const zeroRelevant = group.filter((r) => r.category === "zero_relevant");
+      const labeledRelevant = group.filter((r) => r.category !== "zero_relevant");
       const fpCount = zeroRelevant.filter((r) => r.hasFalsePositive).length;
+      const labeledEmpty =
+        labeledRelevant.length === 0
+          ? null
+          : labeledRelevant.filter((r) => r.metrics.returnedCount === 0).length /
+            labeledRelevant.length;
 
       return {
         threshold,
@@ -71,6 +85,7 @@ export function aggregateLiveThresholdRows(
         meanMrr: meanNullable(group.map((r) => r.mrr)),
         emptyResultRate:
           group.filter((r) => r.metrics.returnedCount === 0).length / group.length,
+        emptyResultRateLabeledRelevant: labeledEmpty,
         falsePositiveRateZeroRelevant:
           zeroRelevant.length === 0 ? null : fpCount / zeroRelevant.length,
         meanReturnedCount:
